@@ -1,0 +1,82 @@
+### Create customer
+POST http://localhost:8080/api/v1/customers
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john.doe@example.com"
+}
+
+### Get all customers
+GET http://localhost:8080/api/v1/customers
+
+### Get customer by id
+GET http://localhost:8080/api/v1/customers/1
+
+### Create product
+POST http://localhost:8080/api/v1/products
+Content-Type: application/json
+
+{
+  "name": "Mechanical Keyboard",
+  "sku": "KEYBOARD-001",
+  "price": 99.90,
+  "quantity": 10
+}
+
+### Get all products
+GET http://localhost:8080/api/v1/products
+
+### Get product by id
+GET http://localhost:8080/api/v1/products/1
+
+### Create order
+POST http://localhost:8080/api/v1/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 2
+    }
+  ]
+}
+
+### Get all orders
+GET http://localhost:8080/api/v1/orders
+
+### Get order by id
+GET http://localhost:8080/api/v1/orders/1
+
+### Update order status
+PATCH http://localhost:8080/api/v1/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "PAID"
+}
+
+### Create order with insufficient stock
+POST http://localhost:8080/api/v1/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 999
+    }
+  ]
+}
+
+### Create invalid customer
+POST http://localhost:8080/api/v1/customers
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "wrong-email"
+}
