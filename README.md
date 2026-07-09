@@ -1,6 +1,10 @@
 # Order Management API
 
+[![CI](https://github.com/HiagoMRossi/order-management-api/actions/workflows/ci.yml/badge.svg)](https://github.com/HiagoMRossi/order-management-api/actions/workflows/ci.yml)
+
 REST API for managing customers, products, and orders, built with Java 21, Spring Boot, Spring Data JPA, Bean Validation, PostgreSQL, and Maven.
+
+Order Management API helps model a basic sales workflow with customers, products, stock reservation, order status transitions, cancellation, and stock restoration.
 
 ## Features
 
