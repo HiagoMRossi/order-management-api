@@ -3,6 +3,8 @@ package com.hiagomrossi.ordermanagementapi.service;
 import com.hiagomrossi.ordermanagementapi.dto.CustomerRequest;
 import com.hiagomrossi.ordermanagementapi.dto.CustomerResponse;
 import com.hiagomrossi.ordermanagementapi.entity.Customer;
+import com.hiagomrossi.ordermanagementapi.exception.CustomerNotFoundException;
+import com.hiagomrossi.ordermanagementapi.exception.DuplicateEmailException;
 import com.hiagomrossi.ordermanagementapi.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +21,7 @@ public class CustomerService {
 
     public CustomerResponse createCustomer(CustomerRequest request) {
         if (customerRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Email already registered");
+            throw new DuplicateEmailException(request.getEmail());
         }
 
         Customer customer = new Customer();
@@ -40,7 +42,7 @@ public class CustomerService {
 
     public CustomerResponse getCustomerById(Long id) {
         Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
+                .orElseThrow(() -> new CustomerNotFoundException(id));
 
         return toResponse(customer);
     }

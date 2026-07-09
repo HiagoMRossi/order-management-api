@@ -47,6 +47,9 @@ Content-Type: application/json
 ### Get all orders
 GET http://localhost:8080/api/v1/orders
 
+### Get orders by status with pagination
+GET http://localhost:8080/api/v1/orders?status=CREATED&page=0&size=10
+
 ### Get order by id
 GET http://localhost:8080/api/v1/orders/1
 
@@ -56,6 +59,25 @@ Content-Type: application/json
 
 {
   "status": "PAID"
+}
+
+### Ship order
+PATCH http://localhost:8080/api/v1/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "SHIPPED"
+}
+
+### Cancel order
+PATCH http://localhost:8080/api/v1/orders/1/cancel
+
+### Cancel order through status update
+PATCH http://localhost:8080/api/v1/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "CANCELLED"
 }
 
 ### Create order with insufficient stock

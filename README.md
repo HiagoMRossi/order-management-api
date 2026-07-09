@@ -9,11 +9,15 @@ REST API for managing customers, products, and orders, built with Java 21, Sprin
 - Create orders with multiple items
 - Automatically calculate item subtotals and order totals
 - Automatically reduce product stock when an order is created
+- Restore product stock when an order is cancelled
 - Find orders by ID
 - Update order status
+- Cancel orders through a dedicated endpoint
+- List orders with pagination and optional status filtering
 - Validate request bodies
-- Return custom error responses
+- Return custom error responses with specific HTTP status codes
 - PostgreSQL persistence
+- Unit, controller, and H2-backed integration tests
 - OpenAPI documentation with Swagger UI
 
 ## Business Rules
@@ -35,6 +39,17 @@ Order status values:
 - `PAID`
 - `SHIPPED`
 - `CANCELLED`
+
+Allowed status transitions:
+
+| Current status | Next status |
+|---|---|
+| `CREATED` | `PAID` |
+| `PAID` | `SHIPPED` |
+| `CREATED` | `CANCELLED` |
+| `PAID` | `CANCELLED` |
+
+Shipped orders cannot be cancelled. When an order is cancelled, the API restores the stock for each product in the order.
 
 ## Architecture
 
@@ -71,9 +86,10 @@ The application uses a layered architecture where controllers expose the HTTP AP
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/api/v1/orders` | Create an order |
-| GET | `/api/v1/orders` | List orders |
+| GET | `/api/v1/orders?page=0&size=10&status=CREATED` | List orders with pagination and optional status filter |
 | GET | `/api/v1/orders/{id}` | Find order by ID |
 | PATCH | `/api/v1/orders/{id}/status` | Update order status |
+| PATCH | `/api/v1/orders/{id}/cancel` | Cancel an order and restore stock |
 
 ## Example Requests
 
@@ -110,6 +126,36 @@ Create order:
   ]
 }
 ```
+
+List paid orders:
+
+```http
+GET /api/v1/orders?status=PAID&page=0&size=10
+```
+
+Update order status:
+
+```json
+{
+  "status": "PAID"
+}
+```
+
+Error response:
+
+```json
+{
+  "error": "Cannot change order status from SHIPPED to CANCELLED"
+}
+```
+
+## Error Handling
+
+| Status | Scenario |
+|---|---|
+| `400 Bad Request` | Invalid request body |
+| `404 Not Found` | Customer, product, or order does not exist |
+| `409 Conflict` | Duplicate SKU, duplicate e-mail, insufficient stock, or invalid order status transition |
 
 ## OpenAPI
 
@@ -169,18 +215,20 @@ Tests use an in-memory H2 database so they can run locally and in CI without a P
 
 - PostgreSQL is used as the production-like relational database.
 - Order creation owns the stock reduction rule to keep inventory changes consistent with checkout.
+- Order cancellation restores stock to keep inventory consistent when checkout is reverted.
+- Order status transitions are explicit to avoid invalid lifecycle changes.
+- Paginated order responses use a stable API DTO instead of exposing Spring Data internals directly.
 - Database credentials are read from environment variables instead of being hardcoded.
 - H2 is used only for automated tests to keep CI fast and reproducible.
 - OpenAPI is generated from the Spring MVC controllers with springdoc-openapi.
 
 ## Future Improvements
 
-- Add service and controller tests for order workflows
 - Add Flyway database migrations
-- Add pagination and filtering
 - Add Testcontainers integration tests
 - Add Dockerfile for the API service
 - Add authentication and authorization
+- Add update and delete endpoints for customers and products
 
 ## License
 

@@ -12,11 +12,27 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, String>> handleIllegalArgumentException(IllegalArgumentException exception) {
+    @ExceptionHandler({
+            CustomerNotFoundException.class,
+            ProductNotFoundException.class,
+            OrderNotFoundException.class
+    })
+    public ResponseEntity<Map<String, String>> handleNotFound(RuntimeException exception) {
         Map<String, String> response = Map.of("error", exception.getMessage());
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    @ExceptionHandler({
+            DuplicateSkuException.class,
+            DuplicateEmailException.class,
+            InsufficientStockException.class,
+            InvalidOrderStatusTransitionException.class
+    })
+    public ResponseEntity<Map<String, String>> handleConflict(RuntimeException exception) {
+        Map<String, String> response = Map.of("error", exception.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
