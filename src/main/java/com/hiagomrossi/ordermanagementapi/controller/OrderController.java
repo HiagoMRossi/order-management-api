@@ -2,9 +2,15 @@ package com.hiagomrossi.ordermanagementapi.controller;
 
 import com.hiagomrossi.ordermanagementapi.dto.CreateOrderRequest;
 import com.hiagomrossi.ordermanagementapi.dto.OrderResponse;
+import com.hiagomrossi.ordermanagementapi.dto.PageResponse;
 import com.hiagomrossi.ordermanagementapi.dto.UpdateOrderStatusRequest;
+import com.hiagomrossi.ordermanagementapi.enums.OrderStatus;
 import com.hiagomrossi.ordermanagementapi.service.OrderService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,9 +19,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/orders")
@@ -35,10 +40,12 @@ public class OrderController {
     }
 
     @GetMapping
-    public ResponseEntity<List<OrderResponse>> getAllOrders() {
-        List<OrderResponse> orders = orderService.getAllOrders();
+    public ResponseEntity<PageResponse<OrderResponse>> getAllOrders(
+            @RequestParam(required = false) OrderStatus status,
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        Page<OrderResponse> orders = orderService.getAllOrders(status, pageable);
 
-        return ResponseEntity.ok(orders);
+        return ResponseEntity.ok(PageResponse.from(orders));
     }
 
     @GetMapping("/{id}")
@@ -52,6 +59,13 @@ public class OrderController {
     public ResponseEntity<OrderResponse> updateOrderStatus(@PathVariable Long id,
                                                            @Valid @RequestBody UpdateOrderStatusRequest request) {
         OrderResponse response = orderService.updateOrderStatus(id, request);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/cancel")
+    public ResponseEntity<OrderResponse> cancelOrder(@PathVariable Long id) {
+        OrderResponse response = orderService.cancelOrder(id);
 
         return ResponseEntity.ok(response);
     }

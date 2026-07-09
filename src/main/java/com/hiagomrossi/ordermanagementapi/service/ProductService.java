@@ -3,6 +3,8 @@ package com.hiagomrossi.ordermanagementapi.service;
 import com.hiagomrossi.ordermanagementapi.dto.ProductRequest;
 import com.hiagomrossi.ordermanagementapi.dto.ProductResponse;
 import com.hiagomrossi.ordermanagementapi.entity.Product;
+import com.hiagomrossi.ordermanagementapi.exception.DuplicateSkuException;
+import com.hiagomrossi.ordermanagementapi.exception.ProductNotFoundException;
 import com.hiagomrossi.ordermanagementapi.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +21,7 @@ public class ProductService {
 
     public ProductResponse createProduct(ProductRequest request) {
         if (productRepository.existsBySku(request.getSku())) {
-            throw new IllegalArgumentException("SKU already registered");
+            throw new DuplicateSkuException(request.getSku());
         }
 
         Product product = new Product();
@@ -42,7 +44,7 @@ public class ProductService {
 
     public ProductResponse getProductById(Long id) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+                .orElseThrow(() -> new ProductNotFoundException(id));
 
         return toResponse(product);
     }
