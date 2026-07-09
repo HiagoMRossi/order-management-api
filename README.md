@@ -1,52 +1,52 @@
 # Order Management API
 
-A RESTful backend API for managing customers, products, and orders.
-
-Built with Java, Spring Boot, PostgreSQL, validation, exception handling, and business rules such as automatic order total calculation and stock reduction.
+REST API for managing customers, products, and orders, built with Java 21, Spring Boot, Spring Data JPA, Bean Validation, PostgreSQL, and Maven.
 
 ## Features
 
 - Create and list customers
 - Create and list products
-- Create orders with items
-- Automatically calculate item subtotal and order total
+- Create orders with multiple items
+- Automatically calculate item subtotals and order totals
 - Automatically reduce product stock when an order is created
 - Find orders by ID
 - Update order status
 - Validate request bodies
 - Return custom error responses
-- Persist data with PostgreSQL
+- PostgreSQL persistence
+- OpenAPI documentation with Swagger UI
 
 ## Business Rules
 
-When an order is created, the backend:
+When an order is created, the API:
 
 1. Checks if the customer exists
 2. Checks if each product exists
-3. Validates if there is enough stock
+3. Validates available stock
 4. Uses the current product price as the item unit price
 5. Calculates each item subtotal
 6. Calculates the order total
 7. Reduces product stock
 8. Saves the order and its items
 
-Order status can be:
+Order status values:
 
 - `CREATED`
 - `PAID`
 - `SHIPPED`
 - `CANCELLED`
 
-## Tech Stack
+## Architecture
 
-- Java 21
-- Spring Boot 3.5
-- Spring Web
-- Spring Data JPA
-- Jakarta Validation
-- PostgreSQL
-- Maven
-- JUnit
+- `controller`: REST endpoints for customers, products, and orders
+- `service`: business rules for product, customer, and order workflows
+- `repository`: Spring Data JPA repositories
+- `entity`: JPA entities and relationships
+- `dto`: request and response payloads
+- `exception`: global API error handling
+- `enums`: order status model
+
+The application uses a layered architecture where controllers expose the HTTP API, services enforce business rules, and repositories handle database access.
 
 ## API Endpoints
 
@@ -55,7 +55,7 @@ Order status can be:
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/api/v1/customers` | Create a customer |
-| GET | `/api/v1/customers` | List all customers |
+| GET | `/api/v1/customers` | List customers |
 | GET | `/api/v1/customers/{id}` | Find customer by ID |
 
 ### Products
@@ -63,7 +63,7 @@ Order status can be:
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/api/v1/products` | Create a product |
-| GET | `/api/v1/products` | List all products |
+| GET | `/api/v1/products` | List products |
 | GET | `/api/v1/products/{id}` | Find product by ID |
 
 ### Orders
@@ -71,30 +71,24 @@ Order status can be:
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/api/v1/orders` | Create an order |
-| GET | `/api/v1/orders` | List all orders |
+| GET | `/api/v1/orders` | List orders |
 | GET | `/api/v1/orders/{id}` | Find order by ID |
 | PATCH | `/api/v1/orders/{id}/status` | Update order status |
 
 ## Example Requests
 
-### Create Customer
+Create customer:
 
-```http
-POST /api/v1/customers
-Content-Type: application/json
-
+```json
 {
   "name": "John Doe",
   "email": "john.doe@example.com"
 }
 ```
 
-### Create Product
+Create product:
 
-```http
-POST /api/v1/products
-Content-Type: application/json
-
+```json
 {
   "name": "Mechanical Keyboard",
   "sku": "KEYBOARD-001",
@@ -103,12 +97,9 @@ Content-Type: application/json
 }
 ```
 
-### Create Order
+Create order:
 
-```http
-POST /api/v1/orders
-Content-Type: application/json
-
+```json
 {
   "customerId": 1,
   "items": [
@@ -120,44 +111,77 @@ Content-Type: application/json
 }
 ```
 
-## Error Handling
+## OpenAPI
 
-```json
-{
-  "error": "Insufficient stock for product: Mechanical Keyboard"
-}
-```
+After starting the application, access:
 
-## Database Configuration
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
 
-```properties
-spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/order_management_db}
-spring.datasource.username=${DB_USERNAME:postgres}
-spring.datasource.password=${DB_PASSWORD:postgres}
-```
+## Environment Variables
 
-## Running Locally
+| Variable | Default | Description |
+|---|---|---|
+| `DB_URL` | `jdbc:postgresql://localhost:5432/order_management_db` | PostgreSQL JDBC URL |
+| `DB_USERNAME` | `postgres` | Database username |
+| `DB_PASSWORD` | `postgres` | Database password for local development |
+| `DDL_AUTO` | `update` | Hibernate schema strategy |
+| `SHOW_SQL` | `false` | Enables SQL logging |
+| `FORMAT_SQL` | `false` | Formats SQL logs |
 
-```sql
-CREATE DATABASE order_management_db;
-```
+See `src/main/resources/application-example.properties` for a complete example.
+
+## Running with Docker
+
+Start PostgreSQL:
 
 ```bash
-mvnw.cmd spring-boot:run
+docker compose up -d
 ```
 
-The API will be available at:
+Run the API:
 
-```text
-http://localhost:8080
+```bash
+./mvnw spring-boot:run
+```
+
+On Windows PowerShell:
+
+```powershell
+.\mvnw.cmd spring-boot:run
 ```
 
 ## Running Tests
 
 ```bash
-mvnw.cmd test
+./mvnw test
 ```
 
-## Author
+On Windows PowerShell:
 
-Hiago Rossi
+```powershell
+.\mvnw.cmd test
+```
+
+Tests use an in-memory H2 database so they can run locally and in CI without a PostgreSQL dependency.
+
+## Technical Decisions
+
+- PostgreSQL is used as the production-like relational database.
+- Order creation owns the stock reduction rule to keep inventory changes consistent with checkout.
+- Database credentials are read from environment variables instead of being hardcoded.
+- H2 is used only for automated tests to keep CI fast and reproducible.
+- OpenAPI is generated from the Spring MVC controllers with springdoc-openapi.
+
+## Future Improvements
+
+- Add service and controller tests for order workflows
+- Add Flyway database migrations
+- Add pagination and filtering
+- Add Testcontainers integration tests
+- Add Dockerfile for the API service
+- Add authentication and authorization
+
+## License
+
+This project is licensed under the MIT License.
